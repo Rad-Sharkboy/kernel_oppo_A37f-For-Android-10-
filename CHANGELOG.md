@@ -1,5 +1,31 @@
 # Cinnamon Kernel Changelog
 
+## V2.5 (2026-12-01)
+
+### CPU, GPU and Suspend
+
+- **CPU:** Retain CPR voltage trims and corner floors across the A37 frequency table, including 533 and 800 MHz and the upper steps through 1209 MHz. Check interactive governor settings and update each shared boost policy once per event. Leave delayed policy ownership with ROM init and the native Power HAL.
+- **GPU and display:** Apply active frequency and thermal limits on resume. Keep the lower 310 MHz board supply vote and 620 MHz peak. Balance display clocks, rails, IOMMU attachments and bandwidth votes when transitions fail.
+- **System suspend:** Allow MSM8916 L2 collapse during full system suspend after wake interrupt routing is ready. Preserve interrupt-only suspend and the existing CPU idle states.
+
+### RAM and Storage
+
+- **zRAM:** Store uniform pages without a compressed allocation, bound Cinnamon encoding and decoding, and retry suitable raw pages with LZO. Serialize reset and stream setup. Release the compressor before allocating a raw page.
+- **Reclaim:** Pack zRAM slot metadata and UMA refault history, saving about 1.23 MiB in fixed tables with 768 MiB of zRAM. Skip compaction that cannot free a physical page, bound proactive reclaim quotas and leave low-memory kill thresholds under Android’s control.
+- **Cinnamon I/O:** Use FIFO ordering within priority tiers, count dispatches once in the right direction and give normal I/O a turn during sustained TRIM. Apply eMMC policy to the integrated card and keep SD policy independent. Preserve real fsync completion.
+- **SDHCI and ION:** Release latency votes, clocks and regulators on storage errors. Check ION buffer lengths and mappings, and unwind references and pooled pages cleanly.
+
+### Wi-Fi, Modem and Battery
+
+- **Wi-Fi:** Balance WCNSS clock and regulator votes and keep ARP, IPv6 and multicast offloads synchronized across suspend and resume. The intermittent DNS failure remains under investigation.
+- **Cellular:** Bind BAM on boards where the modem clocks are optional. Recover late modem startup and failed reconnects, and preserve RMNET buffers across retries and failed aggregation.
+- **Battery:** Report unavailable readings, remove synthetic charging increases, bound RTC-assisted discharge smoothing, and reuse ADC samples where possible. Calibration and battery runtime gains remain unmeasured.
+
+### Camera, Sensors and Audio
+
+- **Camera:** Release buffers, clocks and rails correctly on failures. Apply plane geometry at the matching frame boundary, keep focus and exposure statistics valid through stream transitions, and preserve the legacy ioctl contract. Split recording previews can still occur.
+- **Sensors and audio:** Keep inactive light and proximity hardware off, unwind failed accelerometer starts, and drain codec work before freeing its resources.
+
 ## Development
 
 ### E014: Sequential Writes (2026-11-09)
